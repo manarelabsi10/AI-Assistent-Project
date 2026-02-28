@@ -18,10 +18,53 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.messages import HumanMessage, SystemMessage
 
 # -----------------------------
-# 1. Page Configuration
+# 1. Page Configuration + UI Styling
 # -----------------------------
-st.set_page_config(page_title="AI Study Assistant", layout="wide")
-st.title("🎓 AI Study Assistant for University Lecture Notes")
+st.set_page_config(
+    page_title="AI Study Assistant for University Lecture Notes",
+    page_icon="🎓",
+    layout="wide",
+)
+
+st.markdown("""
+<style>
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+.main-title {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 18px;
+    color: #555;
+    margin-bottom: 30px;
+}
+
+.stButton>button {
+    width: 100%;
+    border-radius: 12px;
+    height: 3em;
+    font-weight: 600;
+}
+
+.section-card {
+    padding: 20px;
+    border-radius: 15px;
+    background-color: #f8f9fb;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("<div class='main-title'>🎓 AI Study Assistant for University Lecture Notest</div>", unsafe_allow_html=True)
+st.markdown("<div class='subtitle'></div>", unsafe_allow_html=True)
 st.markdown("---")
 
 token = os.environ.get("HUGGINGFACEHUB_API_TOKEN2")
