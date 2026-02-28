@@ -38,3 +38,5 @@ ENTRYPOINT ["streamlit", "run", "src/streamlit_app.py", \
     "--server.enableXsrfProtection=false", \
     "--server.enableCORS=false", \
     "--server.maxUploadSize=50"]
+WORKDIR /app
+RUN mkdir -p /tmp/chroma_db && chmod 777 /tmp/chroma_db
