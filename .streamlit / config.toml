@@ -1,3 +1,5 @@
-[server]
-enableXsrfProtection =true
-enableCORS = false
+vectorstore = Chroma.from_documents(
+    documents=docs,
+    embedding=embeddings,
+    persist_directory="/tmp/chroma_db" # Use /tmp as it's usually writable in Docker
+)
