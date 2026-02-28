@@ -1,3 +1,11 @@
+# 1. Mandatory SQLite fix for ChromaDB in Docker (MUST BE AT THE VERY TOP)
+try:
+    __import__('pysqlite3')
+    import sys
+    sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+except ImportError:
+    pass
+
 import re
 import os
 import shutil
@@ -12,10 +20,9 @@ from langchain_core.messages import HumanMessage, SystemMessage
 # 1. Page Configuration
 # -----------------------------
 st.set_page_config(page_title="AI Study Assistant", layout="wide")
-st.title("🎓 AI Study Assistant (Llama 3)")
+st.title("🎓 AI Study Assistant for University Lecture Notes")
 st.markdown("---")
 
-# Get token from secrets/environment
 token = os.environ.get("HUGGINGFACEHUB_API_TOKEN2")
 
 # -----------------------------
@@ -45,17 +52,15 @@ def process_lecture_pdf(uploaded_file):
     return vectorstore.as_retriever(search_kwargs={"k": 3}), docs
 
 # -----------------------------
-# 3. Model Setup (Llama 3 8B Instruct)
+# 3. Model Setup
 # -----------------------------
 llm_endpoint = HuggingFaceEndpoint(
-    # Updated Repo ID for Llama 3
     repo_id="meta-llama/Meta-Llama-3-8B-Instruct",
     task="conversational",
     huggingfacehub_api_token=token,
-    max_new_tokens=1024, # Llama 3 handles longer contexts well
-    temperature=0.6      # Slightly higher for better prose
+    max_new_tokens=1024,
+    temperature=0.6
 )
-
 chat_llm = ChatHuggingFace(llm=llm_endpoint)
 
 # -----------------------------
@@ -77,10 +82,9 @@ with col1:
             st.success("Ready to study!")
 
     st.header("📝 Summarize")
-    if st.button("Summarize Content"):
+    if st.button("Generate Summary"):
         if 'full_text' in st.session_state:
             with st.spinner("Llama 3 is summarizing..."):
-                # We can now use SystemMessage to give Llama 3 a "persona"
                 messages = [
                     SystemMessage(content="You are a helpful university teaching assistant. Summarize the following text clearly."),
                     HumanMessage(content=f"Notes: {st.session_state.full_text[:4000]}")
@@ -92,11 +96,17 @@ with col1:
 
 with col2:
     st.header("💬 Ask Questions")
-    user_query = st.text_input("Ask about your lecture:")
     
-    if user_query:
-        if 'retriever' in st.session_state:
-            with st.spinner("Searching..."):
+    # UI Update: Using a form for the Q&A section
+    with st.form("qa_form"):
+        user_query = st.text_input("What would you like to know about your lecture?")
+        submit_button = st.form_submit_button("Ask Question")
+    
+    if submit_button:
+        if not user_query:
+            st.error("Please enter a question.")
+        elif 'retriever' in st.session_state:
+            with st.spinner("Llama 3 is searching for the answer..."):
                 context_docs = st.session_state.retriever.invoke(user_query)
                 context_text = "\n\n".join([doc.page_content for doc in context_docs])
                 
@@ -105,6 +115,11 @@ with col2:
                     HumanMessage(content=f"Context: {context_text}\n\nQuestion: {user_query}")
                 ]
                 response = chat_llm.invoke(messages)
+                
+                st.markdown("### Answer")
                 st.info(response.content)
+                
+                with st.expander("View Source Context"):
+                    st.write(context_text)
         else:
             st.warning("Upload a PDF to start.")
