@@ -1,3 +1,26 @@
-altair
-pandas
+# Web Framework
 streamlit
+
+# Data Handling
+pandas
+altair
+
+# LangChain Core & Integrations
+langchain>=0.2.9
+langchain-community
+langchain-huggingface
+langchain-text_splitters
+
+# Vector Database & Embeddings
+chromadb
+sentence-transformers
+pypdf
+
+# Hugging Face Utilities
+transformers
+huggingface_hub
+datasets
+
+# System Utilities
+python-magic
+pysqlite3-binary
